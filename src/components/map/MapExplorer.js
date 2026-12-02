@@ -199,7 +199,7 @@ export default function MapExplorer({ schools }) {
     return () => mq.removeEventListener('change', on)
   }, [])
 
-  // Keep spreadsheet order: DO NOT SORT.
+  // Keep the order of src/data/schools.js: DO NOT SORT.
   const items = useMemo(
     () => [
       ...schools.map((s) => ({ ...s, type: 'school', subtitle: districtOf(s.address) })),

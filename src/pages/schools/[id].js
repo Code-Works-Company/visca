@@ -18,25 +18,20 @@ const MapView = dynamic(() => import('@/components/map/MapView'), {
   loading: () => <div className='h-full w-full animate-pulse bg-mist' />,
 })
 
-export async function getStaticPaths() {
-  const schools = await loadSchools()
+// One page per school in src/data/schools.js, built at deploy time
+export function getStaticPaths() {
   return {
-    paths: schools.map((s) => ({ params: { id: s.id } })),
+    paths: loadSchools().map((s) => ({ params: { id: s.id } })),
+    // 'blocking' builds a page on first visit if it wasn't built yet (e.g. a school
+    // just added while the dev server is running) instead of showing a 404
     fallback: 'blocking',
   }
 }
 
-// Keep spreadsheet order: DO NOT SORT.
-export async function getStaticProps({ params }) {
-  const schools = await loadSchools()
-  const i = schools.findIndex((s) => s.id === params.id)
-  if (i === -1) return { notFound: true, revalidate: 60 }
-  return {
-    props: {
-      school: schools[i],
-    },
-    revalidate: 60,
-  }
+export function getStaticProps({ params }) {
+  const school = loadSchools().find((s) => s.id === params.id)
+  if (!school) return { notFound: true }
+  return { props: { school } }
 }
 
 // Straight-line distance in km

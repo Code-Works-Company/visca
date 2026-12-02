@@ -3,12 +3,9 @@ import Header from '@/components/layout/Header'
 import MapExplorer from '@/components/map/MapExplorer'
 import { loadSchools } from '@/lib/loadSchools'
 
-// Keep spreadsheet order: DO NOT SORT.
-export async function getStaticProps() {
-  return {
-    props: { schools: await loadSchools() },
-    revalidate: 60,
-  }
+// Schools come from src/data/schools.js, in that file's order
+export function getStaticProps() {
+  return { props: { schools: loadSchools() } }
 }
 
 // One inset rounded map filling the screen, with the header floating on it (like the other page openers)

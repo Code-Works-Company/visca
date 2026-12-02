@@ -1,4 +1,4 @@
-// Turns URLs and email addresses inside free text from the sheet into links.
+// Turns URLs and email addresses inside free text (school notes, contacts) into links.
 const TOKEN = /(https?:\/\/[^\s]+|[\w.+-]+@[\w-]+\.[\w.-]+)/g
 
 export default function Linkify({ text = '' }) {
@@ -23,7 +23,7 @@ export default function Linkify({ text = '' }) {
         </a>
       )
     }
-    // Calm down all-caps notes typed into the sheet
+    // Calm down all-caps notes in the school data
     const shouting = /[A-Z]{3,}/.test(part) && part === part.toUpperCase()
     return <span key={i}>{shouting ? part.charAt(0) + part.slice(1).toLowerCase() : part}</span>
   })

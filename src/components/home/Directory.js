@@ -61,7 +61,7 @@ export function CopyButton({ value, label }) {
   )
 }
 
-// Visit-time label; drops "Visits" when the sheet has words instead of times
+// Visit-time label; drops "Visits" when the entry has words instead of times
 export const visitLabel = (school) => {
   const slot = visitSlots(school)[0]
   if (!slot) return 'Visit times on request'
@@ -127,7 +127,7 @@ function SchoolCard({ school, index }) {
 }
 
 export default function Directory({ schools, query, setQuery }) {
-  // Shown A–Z (owner's request); the data itself stays in spreadsheet order
+  // Shown A–Z (owner's request); src/data/schools.js keeps its own order
   const results = useMemo(
     () =>
       schools

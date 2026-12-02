@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-VISCA is a Next.js application that displays school information with an interactive map interface. It integrates with Google Sheets for dynamic data fetching and uses OpenLayers for map visualization.
+VISCA is a Next.js application that displays school information with an interactive map interface. All content is hard-coded in `src/data/` (no Google Sheet, form or database) and it uses OpenLayers for map visualization. `README.md` is the handover guide for new developers.
 
 ## Development Commands
 
@@ -22,20 +22,19 @@ VISCA is a Next.js application that displays school information with an interact
 - **UI Components**: Radix UI primitives with custom styling
 
 ### Key Directories
-- `src/pages/`: `index.js` (hero with campus slideshow, school directory, visit steps, fair), `schools/[id].js` (one page per school, ISR with `fallback: 'blocking'`), `map.js` (map explorer), `hotels.js`. `/schools` redirects to `/#schools` (see `next.config.mjs`).
+- `src/pages/`: `index.js` (hero with campus slideshow, school directory, visit steps, fair), `schools/[id].js` (one page per school, fully static; `fallback: 'blocking'` so a newly added school works without a dev-server restart), `map.js` (map explorer), `hotels.js`. `/schools` redirects to `/#schools` (see `next.config.mjs`).
 - `src/components/layout/`: shared `Header` (use `overlay` over a dark hero) and `Footer`
 - `src/components/home/`: home page sections; `Directory.js` also exports `SchoolLogo`, `CopyButton` and `matchSchool`
 - `src/components/map/`: `MapExplorer` (floating glass panel over a full-screen map: search, All/Schools/Hotels/Places filter with a sliding marker, grouped list, detail view; bottom sheet on phones; deep links `?school=` / `?hotel=`) and `MapView` (OpenLayers, client-only; `fitPadding` and `focusOffset` keep markers clear of the panel, `embedded` turns off wheel zoom)
-- `src/components/ui/`: shadcn/ui primitives (dialog and sheet sit at `z-[1100]`, above the header)
-- `src/components/Slideshow.js`: crossfading photo slideshow used on the home page and school pages; skips images that fail to load
-- `src/lib/`: data and helpers — `schools.js` (logos, `normalizeSchool`, `mailtoHref`), `theme.js` (theme list, `setTheme`, `useTheme`), `loadSchools.js` (server-only, for `getStaticProps`), `hotels.js` (single hotel list), `site.js` (nav, fair, places)
+- `src/components/ui/`: shadcn/ui primitives (dialog sits at `z-[1100]`, above the header)
+- `src/data/`: all content, each file with a header comment explaining its fields — `schools.js`, `hotels.js` (list, `PHOTO_COUNTS`, `PHOTO_CREDITS`), `places.js`, `fair.js`
+- `src/lib/`: helpers — `schools.js` (`normalizeSchool`, `visitSlots`, `mailtoHref`, `districtOf`), `loadSchools.js` (server-only, for `getStaticProps`), `hotels.js` (builds `HOTELS` from the data), `site.js` (nav, fair visibility, places)
 
 ### Data Flow
-- The sheet's picture column (L) may hold several photo URLs separated by spaces, new lines, or a comma before the next link; they become `school.pics` for the slideshow. The email column may hold several addresses; they become `school.emails`.
-- Website-only schools (not yet in the sheet) live in `src/lib/extraSchools.js` and are appended after the sheet's schools; a sheet row with the same name replaces them. School photos/logos are in `public/schools/` and mapped by exact school name in `SCHOOL_PHOTOS` / `SCHOOL_LOGOS` (`src/lib/schools.js`). Each school has a 3–4 photo gallery (`<key>-N.jpg`, picked from the school's own website; school-supplied `.webp` first where there is one). When a school has local photos, the sheet's picture column is ignored.
-- Pages call `loadSchools()` in `getStaticProps` (60-second revalidation). It reads the Google Sheet, or falls back to `data.json`, and normalizes both shapes through `normalizeSchool`.
-- Order preservation is critical - data should maintain spreadsheet order
-- Environment variables: `SPREADSHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `NEXT_PUBLIC_STADIAMAPS_API`
+- Schools live in `src/data/schools.js` (14 schools, in the order of the old Google Sheet). Fields: `name`, `address`, `latitude`, `longitude`, `counselor_name`, `emails` (array), `counselor_phone`, `contact_point`, `notes`, `preferred_time` (slots separated by `;`), `profile`, `website`, `calendar`, `logo`, `photos`.
+- Pages call `loadSchools()` in `getStaticProps` (no revalidation; content changes need a rebuild). `normalizeSchool` adds `id` (slug of the name), `pic` (first photo), `pics`, and `counselor_email` (emails joined), which components use.
+- Logos and photos are local in `public/schools/` (`<key>-logo.png`, `<key>-N.jpg`, school-supplied `.webp` first where there is one). Don't hot-link remote logos; they break.
+- The only environment variable is `NEXT_PUBLIC_STADIAMAPS_API` (see `.env.example`). The header contact form is a Netlify form.
 
 ### Design System
 - Based on `docs/design-systems/integrated-biosciences.md` (2026-09-28) with a VISCA twist. Older references (Slush, Hyper Foundation) are in the same folder for reference only.
@@ -61,7 +60,6 @@ VISCA is a Next.js application that displays school information with an interact
 
 ## Important Notes
 
-- **Data Order**: Never sort or reorder school data - preserve original spreadsheet order. Exception: the home page directory grid is displayed A–Z at the owner's request (sorted in `Directory.js` only); previous/next links on school pages still follow the sheet.
-- **Error Handling**: Always fall back to local data.json if Google Sheets fails
-- **Environment**: Requires environment variables for Google Sheets integration
-- **Map Integration**: Markers come from school coordinates in the sheet, plus `HOTELS` and `PLACES`
+- **Data Order**: Never sort or reorder school data in code - keep the order of `src/data/schools.js`. Exception: the home page directory grid is displayed A–Z at the owner's request (sorted in `Directory.js` only).
+- **Handover**: the project is being handed to another developer; keep `README.md` and the header comments in `src/data/` accurate when changing structure.
+- **Map Integration**: Markers come from school coordinates in `src/data/schools.js`, plus `HOTELS` and `PLACES`

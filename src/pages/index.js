@@ -16,12 +16,9 @@ const SECTIONS = [
 ]
 const SECTION_IDS = SECTIONS.map((s) => s.id)
 
-// Keep spreadsheet order: DO NOT SORT.
-export async function getStaticProps() {
-  return {
-    props: { schools: await loadSchools() },
-    revalidate: 60,
-  }
+// Schools come from src/data/schools.js, in that file's order
+export function getStaticProps() {
+  return { props: { schools: loadSchools() } }
 }
 
 export default function Home({ schools }) {
